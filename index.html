@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MECAPRINT | Configurateur 3D</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- SDK PAYPAL (Mode Test par défaut) -->
+    <script src="https://www.paypal.com/sdk/js?ATxi_vXboeu5XTTsM&currency=EUR"></script>
+</head>
+<body>
+
+<div id="splash-screen">
+    <div class="splash-logo">
+        <span>MECA</span><span class="rouge">PR</span><span>INT</span>
+    </div>
+    <div class="splash-loader"></div>
+</div>
+
+<header>
+    <div class="checkerboard-bg"></div>
+    <div class="header-container">
+        <div class="brand">
+            <span onclick="switchTab('hero')">MECA</span><span>PR</span><span class="secret-i" onclick="accessAdmin()">I</span><span onclick="switchTab('hero')">NT</span>
+        </div>
+        <div class="nav-group">
+            <button class="btn-nav" onclick="switchTab('account')" id="nav-acc-btn">Pilote</button>
+            <button class="btn-nav" onclick="switchTab('cart')">Panier <span id="count" class="badge">0</span></button>
+        </div>
+    </div>
+</header>
+
+<main>
+    <section id="hero" class="view-section active">
+        <div class="hero-banner">
+            <h1>MECAPRINT CUSTOM</h1>
+            <p>Personnalisation AM6 & Derbi. Impression 3D haute qualité.</p>
+            <div id="product-grid" class="product-grid"></div>
+        </div>
+    </section>
+
+    <section id="product-detail" class="view-section">
+        <div class="card large">
+            <button class="btn-back" onclick="switchTab('hero')">← CATALOGUE</button>
+            <div class="product-layout">
+                <div id="standard-config" class="config-container">
+                    <h2 id="config-title">Pièce</h2>
+                    <div id="price-area" class="price-tag"><span id="config-total">0.00</span>€</div>
+                    
+                    <div id="config-form">
+                        <div id="normal-fields">
+                            <label>Moteur</label>
+                            <div class="radio-group">
+                                <label><input type="radio" name="motor" value="AM6"> AM6</label>
+                                <label><input type="radio" name="motor" value="Derbi"> Derbi</label>
+                            </div>
+                            <label>Couleur</label>
+                            <input type="text" id="opt-color" placeholder="Ex: Noir Satiné">
+                            <label>Finition</label>
+                            <select id="opt-texture" onchange="updateLivePrice()">
+                                <option value="matte" data-extra="0">Classique</option>
+                                <option value="carbone" data-extra="2.5">Carbone (+2.50€)</option>
+                                <option value="paillette" data-extra="2.5">Paillettes (+2.50€)</option>
+                                <option value="verni" data-extra="1.5">Verni (+1.50€)</option>
+                            </select>
+                            <div id="pilot-options">
+                                <label>Numéro (+1€)</label>
+                                <input type="number" id="opt-number" oninput="updateLivePrice()">
+                                <label>Nom (+1.50€)</label>
+                                <input type="text" id="opt-name" oninput="updateLivePrice()">
+                            </div>
+                            <button class="btn-action" onclick="confirmAddToCart()">AJOUTER AU PANIER</button>
+                        </div>
+
+                        <div id="devis-fields" class="hidden">
+                            <label>Décris ton projet perso (dimensions, texte...)</label>
+                            <textarea id="opt-project-desc" rows="6" placeholder="Explique ton projet ici..."></textarea>
+                            <button class="btn-action" onclick="confirmAddDevisToCart()">AJOUTER LE PROJET AU PANIER</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="gallery-section">
+                    <h3>GALERIE PRO</h3>
+                    <div id="gallery-grid" class="gallery-grid"></div>
+                    <input type="file" id="fileInput" hidden accept="image/*" onchange="handleImageUpload(event)">
+                </div>
+            </div>
+
+            <div class="reviews-box">
+                <h3>AVIS DES PILOTES ⭐</h3>
+                <div class="review-form" style="background: #111; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
+                    <select id="rev-rating">
+                        <option value="5">⭐⭐⭐⭐⭐ (5/5)</option>
+                        <option value="4">⭐⭐⭐⭐ (4/5)</option>
+                        <option value="3">⭐⭐⭐ (3/5)</option>
+                        <option value="2">⭐⭐ (2/5)</option>
+                        <option value="1">⭐ (1/5)</option>
+                    </select>
+                    <textarea id="rev-text" placeholder="Ton avis sur la qualité, le montage..."></textarea>
+                    <div style="display:flex; gap:10px;">
+                        <button class="btn-nav" onclick="document.getElementById('rev-file').click()">📸 PHOTO</button>
+                        <input type="file" id="rev-file" hidden accept="image/*">
+                        <button class="btn-action" style="margin:0; flex:1" onclick="submitReview()">PUBLIER L'AVIS</button>
+                    </div>
+                </div>
+                <div id="reviews-list"></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="account" class="view-section">
+        <div class="card">
+            <h2>PROFIL PILOTE</h2>
+            <input type="text" id="userFirstName" placeholder="Prénom">
+            <input type="text" id="userName" placeholder="Nom">
+            <input type="email" id="userEmail" placeholder="Email">
+            <input type="text" id="userAddr" placeholder="Adresse complète">
+            <input type="text" id="userCity" placeholder="Ville et CP">
+            <button class="btn-action" onclick="saveData()">ENREGISTRER</button>
+        </div>
+    </section>
+
+    <section id="cart" class="view-section">
+        <div class="card large">
+            <h2>TON PANIER</h2>
+            <table id="cartTable" style="width:100%"></table>
+            <div style="border-top: 1px solid #444; margin: 20px 0; padding-top: 10px;">
+                <h3>TOTAL : <span id="totalDisplay">0.00</span>€</h3>
+            </div>
+            
+            <!-- CONTENEUR BOUTON PAYPAL -->
+            <div id="paypal-button-container" style="max-width: 400px; margin: 20px auto;"></div>
+            
+            <p style="font-size: 0.8em; color: #888;">Le paiement est sécurisé via PayPal.</p>
+        </div>
+    </section>
+
+    <section id="admin-panel" class="view-section">
+        <div class="card large admin-card">
+            <button class="btn-back" onclick="switchTab('hero')">QUITTER</button>
+            <h2 style="color:#ffae00">COMMANDES MECAPRINT</h2>
+            <div id="admin-orders-list"></div>
+            <button class="btn-nav" onclick="clearAdminData()">EFFACER TOUT</button>
+        </div>
+    </section>
+</main>
+
+<script src="script.js"></script>
+</body>
+</html>
